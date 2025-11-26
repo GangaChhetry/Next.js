@@ -1,4 +1,9 @@
 @import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
+/* @tailwind base; */
+/* @tailwind components; */
+@tailwind utilities;
+
 
 :root {
   --background: #ffffff;
@@ -24,3 +29,51 @@ body {
   color: var(--foreground);
   font-family: Arial, Helvetica, sans-serif;
 }
+
+/* --- App visuals --- */
+.card {
+  background: linear-gradient(180deg, rgba(255,255,255,0.9), rgba(250,250,255,0.95));
+  border-radius: 18px;
+  box-shadow: 0 8px 24px rgba(16,24,40,0.08);
+}
+
+/* Tick animation */
+.tick-btn {
+  width: 42px;
+  height: 42px;
+  border-radius: 10px;
+  display: inline-grid;
+  place-items: center;
+  transition: transform .18s ease, background-color .2s ease;
+}
+.tick-btn:active { transform: scale(.96); }
+.tick-icon {
+  width: 18px;
+  height: 18px;
+  stroke-width: 3;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke: transparent;
+  transition: stroke .25s ease, transform .25s ease;
+  transform-origin: center;
+}
+
+@keyframes pop {
+  0% { transform: scale(.6); opacity: 0; }
+  60% { transform: scale(1.05); opacity: 1; }
+  100% { transform: scale(1); }
+}
+
+.confetti {
+  position: absolute;
+  pointer-events: none;
+  width: 8px;
+  height: 8px;
+  border-radius: 2px;
+  animation: confetti-fall .9s ease-out forwards;
+}
+@keyframes confetti-fall {
+  0% { transform: translateY(0) rotate(0); opacity: 1 }
+  100% { transform: translateY(-22px) rotate(240deg); opacity: 0 }
+}
+

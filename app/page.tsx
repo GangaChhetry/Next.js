@@ -1,65 +1,125 @@
-import Image from "next/image";
+"use client";
+
+import { useEffect, useState } from "react";
+import TodoItem from "./components/TodoItem";
+import ThemeToggle from "./components/ThemeToggle";
+
+interface TodoType {
+  text: string;
+  completed: boolean;
+}
 
 export default function Home() {
+  const [task, setTask] = useState("");
+  const [todos, setTodos] = useState<TodoType[]>([]);
+  const [streak, setStreak] = useState(0);
+  const [dark, setDark] = useState(false);
+
+  // Load from localStorage
+  useEffect(() => {
+    const saved = JSON.parse(localStorage.getItem("todos") || "[]");
+    if (saved.length > 0) {
+      setTimeout(() => setTodos(saved), 0); // Avoid synchronous setState
+    }
+  }, []);
+
+  // Save to localStorage when changed
+  useEffect(() => {
+    localStorage.setItem("todos", JSON.stringify(todos));
+  }, [todos]);
+
+  const addTask = () => {
+    if (!task.trim()) return;
+
+    const newTodo: TodoType = {
+      text: task,
+      completed: false,
+    };
+
+    setTodos([...todos, newTodo]);
+    setTask("");
+  };
+
+
+  const deleteTask = (index: number) => {
+    setTodos(todos.filter((_, i) => i !== index));
+  };
+
+  const updateTask = (index: number, newTask: string) => {
+    const updated = [...todos];
+    updated[index].text = newTask;
+    setTodos(updated);
+  };
+
+  // ⭐ NEW FUNCTION — Toggle Completed
+  const toggleCompleted = (index: number) => {
+    const updated = [...todos];
+    updated[index].completed = !updated[index].completed;
+    setTodos(updated);
+  };
+
   return (
-    <div className="flex min-h-screen items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-      <main className="flex min-h-screen w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
-        <Image
-          className="dark:invert"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
-        />
-        <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
-          <h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50">
-            To get started, edit the page.tsx file.
-          </h1>
-          <p className="max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Learning
-            </a>{" "}
-            center.
-          </p>
+    <div className={`min-h-screen ${dark ? 'bg-gray-900 text-white' : 'bg-white text-black'} px-4 py-10 flex items-center justify-center`}>
+      <div className="max-w-xl w-full card p-8 rounded-3xl shadow-2xl border border-gray-200 dark:border-gray-800">
+
+        {/* Header */}
+        <div className="flex justify-between items-center mb-8">
+          <div>
+            <h1 className="text-4xl font-extrabold text-gray-900 dark:text-white tracking-tight flex items-center gap-2">
+              <span>📝</span> To-Do List
+            </h1>
+            <p className="text-gray-500 dark:text-gray-400 mt-2 text-base italic animate-fade-in">“Small steps every day lead to big results.”</p>
+            <div className="mt-2 text-green-500 dark:text-green-300 font-semibold text-lg animate-bounce">🔥 Streak: {streak} days</div>
+          </div>
+          <ThemeToggle dark={dark} setDark={setDark} />
         </div>
-        <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
-          <a
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-[158px]"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
+
+        {/* Input */}
+        <div className="flex gap-2 mb-7">
+          <input
+            value={task}
+            onChange={(e) => setTask(e.target.value)}
+            className="w-full border-2 border-blue-200 dark:border-blue-700 rounded-xl px-4 py-3 text-lg focus:outline-none focus:ring-2 focus:ring-blue-400 dark:bg-gray-800 dark:text-white transition-all duration-150"
+            placeholder="What do you need to do?"
+          />
+          <button
+            onClick={addTask}
+            className="px-6 py-3 bg-blue-600 text-white rounded-xl font-bold text-lg shadow hover:bg-blue-700 transition-all duration-150"
           >
-            <Image
-              className="dark:invert"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={16}
-            />
-            Deploy Now
-          </a>
-          <a
-            className="flex h-12 w-full items-center justify-center rounded-full border border-solid border-black/[.08] px-5 transition-colors hover:border-transparent hover:bg-black/[.04] dark:border-white/[.145] dark:hover:bg-[#1a1a1a] md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
+            Add
+          </button>
+
         </div>
-      </main>
+
+        {/* Task counts */}
+        <div className="flex justify-between items-center mb-4">
+          <span className="text-gray-700 dark:text-gray-300 text-base">
+            {todos.length === 0 ? "No tasks yet!" : `${todos.filter(t => !t.completed).length} active, ${todos.filter(t => t.completed).length} completed`}
+          </span>
+          <span className="text-xs text-gray-400">{todos.length} total</span>
+        </div>
+
+        {/* Todo List */}
+        <div>
+          {todos.length === 0 ? (
+            <div className="text-center py-12 text-gray-400 dark:text-gray-600 animate-pulse">
+              <span className="text-5xl">✨</span>
+              <div className="mt-2 text-lg">Add your first task above!</div>
+            </div>
+          ) : (
+            todos.map((todo, index) => (
+              <TodoItem
+                key={index}
+                task={todo}
+                index={index}
+                onDelete={deleteTask}
+                onUpdate={updateTask}
+                onToggleCompleted={toggleCompleted}
+              />
+            ))
+          )}
+        </div>
+      </div>
     </div>
   );
 }
